@@ -7,5 +7,6 @@ router.post('/create', roomController.createRoom);
 
 router.post('/join', roomController.joinRoom);
 router.get('/:tripId/members', roomController.getRoomMembers);
+router.get('/user/:userId/current', roomController.getCurrentTrip);
 
 module.exports = router;

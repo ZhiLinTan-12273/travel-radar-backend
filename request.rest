@@ -14,3 +14,33 @@ Content-Type: application/json
   "name": "Chris",
   "password": "123456"
 }
+
+### ---------- F05 Itinerary & Meetup Points ----------
+
+### Get the user's current trip + role (Home screen uses this)
+GET http://localhost:3000/api/rooms/user/1/current
+
+### List meetup points of a trip
+GET http://localhost:3000/api/itinerary/1
+
+### Leader adds a meetup point
+POST http://localhost:3000/api/itinerary/1
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "title": "Helsinki Cathedral",
+  "description": "Meet at the top of the stairs",
+  "targetTime": "2026-12-10T10:00:00Z",
+  "latitude": 60.1704,
+  "longitude": 24.9522
+}
+
+### Leader marks a meetup point as arrived
+PATCH http://localhost:3000/api/itinerary/waypoint/1/status
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "status": "arrived"
+}

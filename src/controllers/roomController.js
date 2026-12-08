@@ -145,3 +145,23 @@ exports.getRoomMembers = async (req, res) => {
     return res.status(500).json({ success: false, error: error.message });
   }
 };
+
+/**
+ * GET /api/rooms/user/:userId/current
+ * Returns the user's active trip and their role in it ('leader' | 'member').
+ * Responds with trip: null (not an error) when the user has not joined any trip yet.
+ */
+exports.getCurrentTrip = async (req, res) => {
+  try {
+    const userId = Number(req.params.userId);
+    if (!Number.isInteger(userId) || userId <= 0) {
+      return res.status(400).json({ success: false, error: 'Valid userId is required.' });
+    }
+
+    const trip = await roomModel.getCurrentTripForUser(userId);
+    return res.status(200).json({ success: true, trip });
+  } catch (error) {
+    console.error('Get current trip error:', error);
+    return res.status(500).json({ success: false, error: error.message });
+  }
+};

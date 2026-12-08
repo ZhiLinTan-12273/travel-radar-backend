@@ -60,9 +60,49 @@ async function getMembersByTripId(tripId) {
   return result.rows;
 }
 
+/**
+ * Find the role of one user inside one trip.
+ * Used to protect leader-only actions (e.g. adding a meetup point).
+ * @returns 'leader' | 'member', or null if the user is not in this trip
+ */
+async function getMemberRole(tripId, userId) {
+  const query = `
+    SELECT role FROM trip_members
+    WHERE trip_id = $1 AND user_id = $2
+    ORDER BY CASE WHEN role = 'leader' THEN 0 ELSE 1 END
+    LIMIT 1;
+  `;
+  const result = await pool.query(query, [tripId, userId]);
+  return result.rows[0] ? result.rows[0].role : null;
+}
+
+/**
+ * Get the trip the user is currently in, together with their role.
+ * Completed trips are ignored, and the most recently joined trip wins.
+ * The Home screen calls this so it knows which itinerary to show
+ * and whether to show the leader-only "Add Meetup Point" button.
+ * @returns trip row + `role`, or null if the user has no active trip
+ */
+async function getCurrentTripForUser(userId) {
+  const query = `
+    SELECT t.id, t.name, t.room_code, t.creator_id,
+           t.start_date, t.end_date, t.status, tm.role
+    FROM trip_members tm
+    JOIN trips t ON t.id = tm.trip_id
+    WHERE tm.user_id = $1
+      AND (t.status IS NULL OR t.status <> 'completed')
+    ORDER BY tm.joined_at DESC
+    LIMIT 1;
+  `;
+  const result = await pool.query(query, [userId]);
+  return result.rows[0] || null;
+}
+
 module.exports = {
   createRoom,
   findByCode,
   addMember,
   getMembersByTripId,
+  getMemberRole,
+  getCurrentTripForUser,
 };
