@@ -145,3 +145,19 @@ exports.getRoomMembers = async (req, res) => {
     return res.status(500).json({ success: false, error: error.message });
   }
 };
+
+/**
+ * GET /api/rooms/user/:userId/current
+ * 回傳使用者目前所在的 trip 和他的角色 (leader / member)。
+ * 如果還沒有加入任何進行中的 trip，trip 會是 null。
+ */
+exports.getCurrentTrip = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const trip = await roomModel.getCurrentTripByUserId(userId);
+    return res.status(200).json({ success: true, trip });
+  } catch (error) {
+    console.error('Get current trip error:', error);
+    return res.status(500).json({ success: false, error: error.message });
+  }
+};
