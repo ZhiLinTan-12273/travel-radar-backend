@@ -12,6 +12,9 @@ app.get('/api/health', (req, res) => {
 
 const roomRoutes = require('./routes/roomRoutes');
 app.use('/api/rooms', roomRoutes);
+
+const itineraryRoutes = require('./routes/itineraryRoutes');
+app.use('/api/itinerary', itineraryRoutes);
 // const tripRoutes = require('./routes/tripRoutes');
 // app.use('/api/trips', tripRoutes);
 
